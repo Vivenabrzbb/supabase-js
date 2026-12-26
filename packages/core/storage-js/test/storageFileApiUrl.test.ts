@@ -369,3 +369,27 @@ describe('signed URLs returned by the server', () => {
     expect(data?.[0].signedUrl).toBe('/storage/v1/object/sign/uploads/a%20b.png?token=t')
   })
 })
+
+describe('info metadata', () => {
+  test('preserves custom metadata keys exactly', async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            bucket_id: 'uploads',
+            created_at: '2026-01-01T00:00:00Z',
+            metadata: { eTag: 'abc', my_key: 'a', myKey: 'b', nested_key: { inner_key: 1 } },
+          })
+        )
+    )
+    const { data, error } = await files.info('folder/file.txt')
+    expect(error).toBeNull()
+    expect(data?.bucketId).toBe('uploads')
+    expect(data?.metadata).toEqual({
+      eTag: 'abc',
+      my_key: 'a',
+      myKey: 'b',
+      nested_key: { inner_key: 1 },
+    })
+  })
+})

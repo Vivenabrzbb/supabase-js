@@ -962,7 +962,11 @@ export default class StorageFileApi extends BaseApiClient<StorageError> {
         }
       )
 
-      return recursiveToCamel(data) as Camelize<FileObjectV2>
+      // Custom metadata keys are user data, not API field names: preserve
+      // them exactly instead of camelizing (and possibly colliding) them.
+      const { metadata, ...rest } = data ?? {}
+      const camelized = recursiveToCamel(rest) as Camelize<FileObjectV2>
+      return metadata === undefined ? camelized : { ...camelized, metadata }
     })
   }
 
